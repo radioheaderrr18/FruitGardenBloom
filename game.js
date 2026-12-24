@@ -48,17 +48,24 @@ lilyPadSound.volume = 0.6;
 const waterFallSound = new Audio("assets/water-fall.mp3");
 waterFallSound.volume = 0.8;
 function playDialogueSound(talking, annoyed) {
-    const sound = annoyed ? angryTypingSound : dialogueTypingSound;
-    const other = annoyed ? dialogueTypingSound : angryTypingSound;
+    const sound = annoyed
+        ? angryTypingSound
+        : dialogueTypingSound;
 
-    if (!other.paused) other.pause();
-    if (other.currentTime !== 0) other.currentTime = 0;
+    const other = annoyed
+        ? dialogueTypingSound
+        : angryTypingSound;
 
-    if (talking) {
-        if (sound.paused) sound.play().catch(() => {});
-    } else {
-        if (!sound.paused) sound.pause();
-        if (sound.currentTime !== 0) sound.currentTime = 0;
+    if (!other.paused) {
+        other.pause();
+        other.currentTime = 0;
+    }
+
+    if (talking && sound.paused) {
+        sound.play().catch(() => {});
+    } else if (!talking && !sound.paused) {
+        sound.pause();
+        sound.currentTime = 0;
     }
 }
 const worldWidth = 6000;
@@ -771,9 +778,6 @@ bombBtn.addEventListener("pointerdown", (e) => {
     );
 });
 document.addEventListener("keydown", function(event) {
-    if (["ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
-        event.preventDefault();
-    }
     if (bossBattleActive && boss.health > 0 && !dialogueActive) {
     const now = performance.now();
 
@@ -829,13 +833,14 @@ knifeSound.play().catch(() => {});
        	moveLeft = true;
     }
 if (event.code === "Space" && velocityY === 0) {
-    if (currentLevel !== 2) {
-        jumpSound.currentTime = 0;
-        jumpSound.play().catch(() => {});
-    }
+    jumpSound.currentTime = 0;
+jumpSound.play().catch(() => {});
    velocityY = currentLevel === 1 && x + 80 > platform3.x && y < 300 ? -4.5 : -8.5;
 }
-    // The animation loop renders the correct character for the current level.
+    ctx.clearRect(0, 0, 800, 450);
+   
+    ctx.drawImage(strawberry, x, y, 80, 100);
+
 });
 
 document.addEventListener("keyup", function(event) {
@@ -1702,30 +1707,45 @@ const showCombatButtons =
     !dialogueActive &&
     boss.health > 0;
 
-const combatDisplay = showCombatButtons ? "inline-block" : "none";
-if (knifeBtn.style.display !== combatDisplay) knifeBtn.style.display = combatDisplay;
-if (bombBtn.style.display !== combatDisplay) bombBtn.style.display = combatDisplay;
-
-// Attack button cooldown indicators: update only when a value changes.
+document.getElementById("knifeBtn").style.display =
+    showCombatButtons ? "inline-block" : "none";
+    // Attack button cooldown indicators
 if (showCombatButtons) {
     const now = performance.now();
-    const knifeRemaining = Math.max(0, knifeCooldown - (now - lastKnifeThrow));
-    const bombRemaining = Math.max(0, bombCooldown - (now - lastBombThrow));
 
-    function updateCombatButton(button, remaining, icon, label) {
-        const coolingDown = remaining > 0;
-        const opacity = coolingDown ? "0.5" : "1";
-        const text = coolingDown
-            ? icon + " " + (remaining / 1000).toFixed(1) + "s"
-            : icon + " " + label;
-        if (button.disabled !== coolingDown) button.disabled = coolingDown;
-        if (button.style.opacity !== opacity) button.style.opacity = opacity;
-        if (button.textContent !== text) button.textContent = text;
-    }
+    const knifeRemaining = Math.max(
+        0, knifeCooldown - (now - lastKnifeThrow)
+    );
 
-    updateCombatButton(knifeBtn, knifeRemaining, "🗡️", "Knives");
-    updateCombatButton(bombBtn, bombRemaining, "🍒", "Bomb");
+    const bombRemaining = Math.max(
+        0, bombCooldown - (now - lastBombThrow)
+    );
+
+    knifeBtn.disabled = knifeRemaining > 0;
+    bombBtn.disabled = bombRemaining > 0;
+
+    knifeBtn.style.opacity = knifeRemaining > 0 ? "0.5" : "1";
+    bombBtn.style.opacity = bombRemaining > 0 ? "0.5" : "1";
+
+    const knifeText = knifeRemaining > 0
+    ? "🗡️ " + (knifeRemaining / 1000).toFixed(1) + "s"
+    : "🗡️ Knives";
+
+const bombText = bombRemaining > 0
+    ? "🍒 " + (bombRemaining / 1000).toFixed(1) + "s"
+    : "🍒 Bomb";
+
+if (knifeBtn.textContent !== knifeText) {
+    knifeBtn.textContent = knifeText;
 }
+
+if (bombBtn.textContent !== bombText) {
+        bombBtn.textContent = bombText;
+}
+}
+
+document.getElementById("bombBtn").style.display =
+    showCombatButtons ? "inline-block" : "none";
     // Cherry Girl's flying knives
 for (let i = thrownKnives.length - 1; i >= 0; i--) {
     const knife = thrownKnives[i];
@@ -2251,19 +2271,6 @@ if (currentLevel === 2) {
         const floatY = Math.sin(
             performance.now() / 500 + berry.x
         ) * 5;
-
-        if (
-            !berry.collected &&
-            x + 80 > berry.x &&
-            x < berry.x + 40 &&
-            y + 100 > berry.y + floatY &&
-            y < berry.y + floatY + 40
-        ) {
-            berry.collected = true;
-            score++;
-        }
-    }
-}
 if (currentLevel === 3 && !dialogueActive) {
     for (const cherry of cherries) {
         const floatY = Math.sin(
@@ -2294,6 +2301,41 @@ if (currentLevel === 3 && !dialogueActive) {
         dialogueIndex = 0;
         dialogueStart = performance.now();
         dialogueFading = false;
+
+        moveLeft = false;
+        moveRight = false;
+    }
+}
+    }
+        const floatY = Math.sin(
+            performance.now() / 500 + cherry.x
+        ) * 5;
+
+        if (
+            !cherry.collected &&
+            x + 80 > cherry.x &&
+            x < cherry.x + 40 &&
+            y + 100 > cherry.y + floatY &&
+            y < cherry.y + floatY + 40
+        ) {
+            cherry.collected = true;
+            score++;
+        }
+    }
+
+    if (
+        score === 5 &&
+        !bossDialogueStarted &&
+        x >= 1260 &&
+        y >= 300
+    ) {
+        bossDialogueStarted = true;
+        bossDialogueActive = true;
+        dialogueActive = true;
+        dialogueIndex = 0;
+        dialogueStart = performance.now();
+        dialogueFading = false;
+
         moveLeft = false;
         moveRight = false;
     }
@@ -4080,9 +4122,7 @@ bossLastAttack = performance.now();
     bossCutsceneStart = performance.now();
     bossCutsceneStage = 0;
 
-    // Keep the cherry beyond the fifth flower and ahead of the twins,
-    // even if they landed farther to the right before the dialogue.
-    finalCherry.x = Math.max(1480, x + 180);
+    finalCherry.x = 1480;
     finalCherry.y = 260;
     finalCherry.visible = true;
 }
@@ -4353,7 +4393,6 @@ if (!enteringPortal && !dialogueActive) {
     "#d94f70";
 
     ctx.fillText("Score: " + score + "/6", 60, 45);
-}
 }
 update();
 document.getElementById("playBtn").addEventListener("click", () => {
