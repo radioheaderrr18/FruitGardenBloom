@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>FruitGardenBloom</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="welcomeScreen">
+    <img id="welcomeArtwork" src="assets/welcome-background.png">
+<img id="welcomeLogo" src="assets/welcome-logo.png" alt="FruitGardenBloom">
+
+    <button id="playBtn">Play</button>
+    <button id="howToPlayBtn">How to Play</button>
+</div>
+<div id="howToPlayPopup">
+    <div class="instructionBox">
+        <h2>How to Play</h2>
+
+        <h3>💻 PC</h3>
+        <p>Use the arrow keys to move
+        and Space to jump.</p>
+
+        <h3>📱 Mobile</h3>
+        <p>Hold the arrow buttons to move
+        and tap Jump.</p>
+
+        <button id="closeInstructions">
+            Close
+        </button>
+    </div>
+</div>
+<div id="levelIntro">
+    <h1>Level 1</h1>
+    <p>Strawberry Garden</p>
+</div>
+<div id="gameContainer">
+    <canvas id="game" width="800" height="450"></canvas>
+    <button id="nextLevelBtn">Level 2 →</button>
+    <div id="finalButtons">
+    <button id="playAgainBtn">Play Again</button>
+    <button id="mainMenuBtn">Main Menu</button>
+</div>
+    <div id="bossInstructions">
+    <div class="bossInstructionBox">
+        <h2>🍒 Time to Fight!</h2>
+        <p>Defeat the Venus Boss and take back the final cherry!</p>
+
+        <div class="battleKeys">
+            <p><kbd>←</kbd> <kbd>→</kbd> Move</p>
+            <p><kbd>SPACE</kbd> Jump and dodge</p>
+            <p><kbd>SHIFT</kbd> Throw knives</p>
+            <p><kbd>X</kbd> Throw sticky cherry bombs</p>
+        </div>
+
+        <p>Cherry Boy will fight alongside you!</p>
+        <p>On mobile, use the on-screen buttons.</p>
+
+        <button id="startBattleBtn">Let's Fight!</button>
+    </div>
+</div>
+</div>
+<button id="retryBossBtn" type="button">
+    ↻ Try Again
+</button>
+<div id="controls">
+    <div class="direction-buttons">
+        <button id="leftBtn">←</button>
+        <button id="rightBtn">→</button>
+    </div>
+
+    <button id="jumpBtn">↑ JUMP</button>
+    <button id="knifeBtn" class="combat-btn">
+    🗡️ Knives
+</button>
+
+<button id="bombBtn" class="combat-btn">
+    🍒 Bomb
+</button>
+</div>
+
+<p class="instructions">
+    Use arrow keys and spacebar or the buttons to play!
+</p>
+<script src="game.js"></script>
+</body>
+</html>
