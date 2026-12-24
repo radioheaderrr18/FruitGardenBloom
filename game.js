@@ -48,19 +48,24 @@ lilyPadSound.volume = 0.6;
 const waterFallSound = new Audio("assets/water-fall.mp3");
 waterFallSound.volume = 0.8;
 function playDialogueSound(talking, annoyed) {
-    const sound = annoyed ? angryTypingSound : dialogueTypingSound;
-    const other = annoyed ? dialogueTypingSound : angryTypingSound;
+    const sound = annoyed
+        ? angryTypingSound
+        : dialogueTypingSound;
 
-    other.pause();
+    const other = annoyed
+        ? dialogueTypingSound
+        : angryTypingSound;
 
-    if (talking) {
-        if (sound.paused) {
-            sound.play().catch(() => {});
-        }
-    } else {
+    if (!other.paused) {
+        other.pause();
+        other.currentTime = 0;
+    }
+
+    if (talking && sound.paused) {
+        sound.play().catch(() => {});
+    } else if (!talking && !sound.paused) {
         sound.pause();
         sound.currentTime = 0;
-        other.currentTime = 0;
     }
 }
 const worldWidth = 6000;
@@ -1170,14 +1175,14 @@ function drawTwinHealthBars() {
     }
 
     drawHealthBar(
-        20, 30,
+        20, 85,
         "Cherry Girl",
         cherryGirl.health,
         "#ed8eb4"
     );
 
     drawHealthBar(
-        canvas.width - 200, 30,
+        canvas.width - 200, 85,
         "Cherry Boy",
         cherryBoy.health,
         "#83bd91"
@@ -1722,13 +1727,21 @@ if (showCombatButtons) {
     knifeBtn.style.opacity = knifeRemaining > 0 ? "0.5" : "1";
     bombBtn.style.opacity = bombRemaining > 0 ? "0.5" : "1";
 
-    knifeBtn.textContent = knifeRemaining > 0
-        ? "🗡️ " + (knifeRemaining / 1000).toFixed(1) + "s"
-        : "🗡️ Knives";
+    const knifeText = knifeRemaining > 0
+    ? "🗡️ " + (knifeRemaining / 1000).toFixed(1) + "s"
+    : "🗡️ Knives";
 
-    bombBtn.textContent = bombRemaining > 0
-        ? "🍒 " + (bombRemaining / 1000).toFixed(1) + "s"
-        : "🍒 Bomb";
+const bombText = bombRemaining > 0
+    ? "🍒 " + (bombRemaining / 1000).toFixed(1) + "s"
+    : "🍒 Bomb";
+
+if (knifeBtn.textContent !== knifeText) {
+    knifeBtn.textContent = knifeText;
+}
+
+if (bombBtn.textContent !== bombText) {
+        bombBtn.textContent = bombText;
+}
 }
 
 document.getElementById("bombBtn").style.display =
@@ -2258,22 +2271,8 @@ if (currentLevel === 2) {
         const floatY = Math.sin(
             performance.now() / 500 + berry.x
         ) * 5;
-
-        if (
-            !berry.collected &&
-            x + 80 > berry.x &&
-            x < berry.x + 40 &&
-            y + 100 > berry.y + floatY &&
-            y < berry.y + floatY + 40
-        ) {
-            berry.collected = true;
-            score++;
-        }
-    }
-}
 if (currentLevel === 3 && !dialogueActive) {
     for (const cherry of cherries) {
-
         const floatY = Math.sin(
             performance.now() / 500 + cherry.x
         ) * 5;
@@ -2287,19 +2286,57 @@ if (currentLevel === 3 && !dialogueActive) {
         ) {
             cherry.collected = true;
             score++;
-            if (score === 5 && !bossDialogueStarted) {
-    bossDialogueStarted = true;
-    bossDialogueActive = true;
-
-    dialogueActive = true;
-    dialogueIndex = 0;
-    dialogueStart = performance.now();
-    dialogueFading = false;
-
-    moveLeft = false;
-    moveRight = false;
-}
         }
+    }
+
+    if (
+        score === 5 &&
+        !bossDialogueStarted &&
+        x >= 1260 &&
+        y >= 300
+    ) {
+        bossDialogueStarted = true;
+        bossDialogueActive = true;
+        dialogueActive = true;
+        dialogueIndex = 0;
+        dialogueStart = performance.now();
+        dialogueFading = false;
+
+        moveLeft = false;
+        moveRight = false;
+    }
+}
+        const floatY = Math.sin(
+            performance.now() / 500 + cherry.x
+        ) * 5;
+
+        if (
+            !cherry.collected &&
+            x + 80 > cherry.x &&
+            x < cherry.x + 40 &&
+            y + 100 > cherry.y + floatY &&
+            y < cherry.y + floatY + 40
+        ) {
+            cherry.collected = true;
+            score++;
+        }
+    }
+
+    if (
+        score === 5 &&
+        !bossDialogueStarted &&
+        x >= 1260 &&
+        y >= 300
+    ) {
+        bossDialogueStarted = true;
+        bossDialogueActive = true;
+        dialogueActive = true;
+        dialogueIndex = 0;
+        dialogueStart = performance.now();
+        dialogueFading = false;
+
+        moveLeft = false;
+        moveRight = false;
     }
 }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -4084,7 +4121,7 @@ bossLastAttack = performance.now();
     bossCutsceneStart = performance.now();
     bossCutsceneStage = 0;
 
-    finalCherry.x = x + 300;
+    finalCherry.x = 1480;
     finalCherry.y = 260;
     finalCherry.visible = true;
 }
