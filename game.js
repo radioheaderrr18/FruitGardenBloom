@@ -2271,6 +2271,20 @@ if (currentLevel === 2) {
         const floatY = Math.sin(
             performance.now() / 500 + berry.x
         ) * 5;
+
+        if (
+            !berry.collected &&
+            x + 80 > berry.x &&
+            x < berry.x + 40 &&
+            y + 100 > berry.y + floatY &&
+            y < berry.y + floatY + 40
+        ) {
+            berry.collected = true;
+            score++;
+        }
+    }
+}
+
 if (currentLevel === 3 && !dialogueActive) {
     for (const cherry of cherries) {
         const floatY = Math.sin(
@@ -2301,41 +2315,6 @@ if (currentLevel === 3 && !dialogueActive) {
         dialogueIndex = 0;
         dialogueStart = performance.now();
         dialogueFading = false;
-
-        moveLeft = false;
-        moveRight = false;
-    }
-}
-    }
-        const floatY = Math.sin(
-            performance.now() / 500 + cherry.x
-        ) * 5;
-
-        if (
-            !cherry.collected &&
-            x + 80 > cherry.x &&
-            x < cherry.x + 40 &&
-            y + 100 > cherry.y + floatY &&
-            y < cherry.y + floatY + 40
-        ) {
-            cherry.collected = true;
-            score++;
-        }
-    }
-
-    if (
-        score === 5 &&
-        !bossDialogueStarted &&
-        x >= 1260 &&
-        y >= 300
-    ) {
-        bossDialogueStarted = true;
-        bossDialogueActive = true;
-        dialogueActive = true;
-        dialogueIndex = 0;
-        dialogueStart = performance.now();
-        dialogueFading = false;
-
         moveLeft = false;
         moveRight = false;
     }
@@ -4392,7 +4371,8 @@ if (!enteringPortal && !dialogueActive) {
     currentLevel === 2 ? "#6276BD" :
     "#d94f70";
 
-    ctx.fillText("Score: " + score + "/6", 60, 45);
+   ctx.fillText("Score: " + score + "/6", 60, 45);
+}
 }
 update();
 document.getElementById("playBtn").addEventListener("click", () => {
